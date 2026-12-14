@@ -22,12 +22,22 @@
 <body>
 <main>
   <img src="logo-512.png" alt="Dra. Gia Lavanda · Salud metabólica">
-  <p>Abriendo el consultorio…</p>
+  <p id="msg">Para tener el consultorio en tu celular con este logo:<br><b>iPhone:</b> Compartir → Agregar a inicio<br><b>Android:</b> menú ⋮ → Agregar a la pantalla principal</p>
   <a id="go" href="https://script.google.com/macros/s/AKfycbwvIPSS4mJ-iKc2sVS6LLpDHaHmITdrzCQlHfRlUJdTvjQfQc_3gVw1-fNDDnBGzBM3/exec">Entrar al consultorio</a>
 </main>
 <script>
   // Página de entrada: da el ícono al acceso directo del celular y abre la app de Apps Script.
-  setTimeout(function () { location.replace(document.getElementById('go').href); }, 600);
+  // Abierta desde el acceso directo (?app=1 o modo app) salta a la app; abierta como página normal
+  // se queda aquí, para que "Agregar a inicio" tome este logo y no el de Google.
+  var fromIcon = /[?&]app=1/.test(location.search) || navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (fromIcon) {
+    document.getElementById('msg').textContent = 'Abriendo el consultorio…';
+    location.replace(document.getElementById('go').href);
+  } else if (history.replaceState) {
+    // El acceso directo guarda esta dirección: así, al abrirlo, entra directo a la app.
+    history.replaceState(null, '', location.pathname + '?app=1');
+  }
 </script>
 </body>
 </html>
